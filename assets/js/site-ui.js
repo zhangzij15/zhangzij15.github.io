@@ -291,7 +291,7 @@
 
     if (isAwards) {
       document.querySelectorAll('.award-resources a').forEach(link => {
-        if (IMAGE_LINK_RE.test(link.getAttribute('href') || '')) {
+        if (link.dataset.preview || IMAGE_LINK_RE.test(link.getAttribute('href') || '')) {
           link.classList.add('lightbox-trigger');
           link.setAttribute('aria-haspopup', 'dialog');
           link.setAttribute('aria-controls', viewer.id);
@@ -307,20 +307,55 @@
       });
     }
 
+    const showImage = (src, altText) => {
+      status.textContent = 'Loading image…';
+      status.hidden = false;
+      image.hidden = true;
+      image.alt = altText;
+      image.src = src;
+    };
+
     const openViewer = (trigger, headingText, primarySrc, altText, captionNodes, fallback) => {
       if (viewer.open) return;
       opener = trigger;
       fallbackSrc = fallback || null;
       title.textContent = headingText;
       caption.replaceChildren(...captionNodes);
-      status.textContent = 'Loading image…';
-      status.hidden = false;
-      image.hidden = true;
-      image.alt = altText;
-      image.src = primarySrc;
       document.documentElement.classList.add('figure-viewer-open');
       viewer.showModal();
+      showImage(primarySrc, altText);
     };
+
+    function makePageNav(count, onChange) {
+      const nav = document.createElement('nav');
+      nav.className = 'figure-viewer__pages';
+      nav.setAttribute('aria-label', 'Document pages');
+      nav.innerHTML = '<button type="button">Previous page</button>' +
+        '<span aria-live="polite" aria-atomic="true"></span>' +
+        '<button type="button">Next page</button>';
+      const [previous, number, next] = nav.children;
+      let page = 1;
+
+      function update() {
+        const focused = document.activeElement;
+        previous.disabled = page === 1;
+        next.disabled = page === count;
+        number.textContent = `Page ${page} of ${count}`;
+        if (previous.disabled && focused === previous) next.focus();
+        if (next.disabled && focused === next) previous.focus();
+      }
+
+      function turn(step) {
+        page += step;
+        update();
+        onChange(page);
+      }
+
+      previous.addEventListener('click', () => turn(-1));
+      next.addEventListener('click', () => turn(1));
+      update();
+      return nav;
+    }
 
     document.addEventListener('click', event => {
       const link = event.target.closest('a.lightbox-trigger');
@@ -333,13 +368,21 @@
         const year = item && item.querySelector('.award-year');
         const desc = item && item.querySelector('.award-content > p');
         const label = desc ? desc.textContent.trim().replace(/\.$/, '') : 'Award Certificate';
-        const heading = year ? `${year.textContent.trim()} · ${label}` : label;
+        const heading = link.dataset.previewTitle || (year ? `${year.textContent.trim()} · ${label}` : label);
+        const preview = link.dataset.preview || link.href;
+        const pageCount = Number(link.dataset.pages || 1);
+        const pageSrc = page => preview.replace('{page}', String(page));
+        const pageAlt = page => pageCount > 1 ? `${heading}, page ${page} of ${pageCount}` : heading;
         const openLink = document.createElement('a');
         openLink.href = link.href;
         openLink.target = '_blank';
         openLink.rel = 'noopener';
-        openLink.textContent = 'Open original image';
-        openViewer(link, heading, link.href, `${label} certificate`, [openLink]);
+        openLink.textContent = link.dataset.preview ? 'Open original PDF' : 'Open original image';
+        const nodes = [openLink];
+        if (pageCount > 1) {
+          nodes.unshift(makePageNav(pageCount, page => showImage(pageSrc(page), pageAlt(page))));
+        }
+        openViewer(link, heading, pageSrc(1), pageAlt(1), nodes);
         return;
       }
 
@@ -384,7 +427,7 @@
         return;
       }
       image.hidden = true;
-      status.textContent = 'The image could not be loaded. Please close this window and try again.';
+      status.textContent = 'This image could not be loaded. You can open the original file below.';
       status.hidden = false;
     });
 

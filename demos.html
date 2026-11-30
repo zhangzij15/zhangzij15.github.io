@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Wireless localization, UAV formation, robotics, and embedded-system prototypes by Zijian Zhang.">
 <meta name="twitter:image" content="https://zhangzij15.github.io/photos/ZZJ_bio3.jpg">
 <script>(function(){try{var t=localStorage.getItem('zhangzij15-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.theme='dark';}}catch(e){}})();</script>
-<link rel="stylesheet" href="acad-homepage.css?v=20261124-ux">
+<link rel="stylesheet" href="acad-homepage.css?v=20261130">
 <link rel="shortcut icon" type="image/x-icon" href="Tsinghua.ico">
 <title>Research Demos | Zijian Zhang</title>
 <script src="assets/js/site-ui.js?v=20261124" defer></script>
@@ -38,7 +38,7 @@
 <nav class="section-nav" aria-label="Demo navigation"><a href="#demo-uwb-vehicle">Person tracking</a><a href="#demo-uav-formation">UAV formation</a><a href="#demo-robotic-arm">Robotic arm</a><a href="#demo-sensor-node">Sensor node</a><a href="#demo-tinker">Tinker robot</a></nav>
 <section class="demo-entry demo-intro" aria-label="Robotics background">
 <figure class="demo-figure">
-<img src="demos/Tinker.png" alt="Tsinghua Tinker robotics team at RoboCup 2019, with Zijian Zhang second from the right" loading="lazy" width="4032" height="3024" />
+<img src="demos/Tinker.webp" alt="Tsinghua Tinker robotics team at RoboCup 2019, with Zijian Zhang second from the right" loading="lazy" width="1120" height="840">
 </figure>
 <div class="demo-copy">
 <p>Alongside his research on physical-layer signal processing for 5G/6G communications, <a href="https://zhangzij15.github.io">Zijian Zhang</a> (second from the right in the photo) builds wireless localization and robotics hardware prototypes.</p>
@@ -49,7 +49,10 @@
 <h2 id="demo-uwb-vehicle-title"><span class="demo-index">Demo 1</span><span class="demo-heading-text">UWB-Based Person-Tracking Vehicle</span></h2>
 <div class="demo-layout">
 <figure class="demo-figure">
-<img src="demos/UWB_car.gif" alt="Human-tracking vehicle using ultra-wideband localization" loading="lazy" width="720" height="480" />
+<video controls playsinline preload="none" width="720" height="480" poster="demos/UWB_car.webp" aria-labelledby="demo-uwb-vehicle-title">
+<source src="demos/UWB_car.mp4" type="video/mp4">
+<a href="demos/UWB_car.mp4">Watch the person-tracking vehicle demo (MP4)</a>
+</video>
 </figure>
 <div class="demo-copy">
 <p class="demo-credit">Designed by <b>Zijian Zhang</b>, Xiaoxiang Li, and Tianyu Wang.</p>
@@ -62,11 +65,15 @@
 <h2 id="demo-uav-formation-title"><span class="demo-index">Demo 2</span><span class="demo-heading-text">Cooperative UAV Formation with UWB and Inertial Sensing</span></h2>
 <div class="demo-layout">
 <figure class="demo-figure">
-<img src="demos/UWB_UAV.gif" alt="Cooperative formation of four UAVs using ultra-wideband localization and inertial guidance" loading="lazy" width="720" height="480" />
+<video controls playsinline preload="none" width="720" height="480" poster="demos/UWB_UAV.webp" aria-labelledby="demo-uav-formation-title" aria-describedby="demo-uav-caption">
+<source src="demos/UWB_UAV.mp4" type="video/mp4">
+<a href="demos/UWB_UAV.mp4">Watch the UAV formation demo (MP4)</a>
+</video>
+<figcaption id="demo-uav-caption">Three of the four UAVs are in view. They use UWB ranging and inertial sensing to maintain formation.</figcaption>
 </figure>
 <div class="demo-copy">
 <p class="demo-credit">Designed by <b>Zijian Zhang</b> and Cuijie Xu.</p>
-<p>This four-UAV prototype combines sensor measurements for cooperative localization and maintains the UAVs' relative positions in formation. Each UAV carries an IMU, a UWB module, an optical-flow sensor, and a barometer. An extended Kalman filter (EKF) fuses these measurements to estimate each UAV's position.</p>
+<p>Each UAV carries an IMU, a UWB module, an optical-flow sensor, and a barometer. An extended Kalman filter (EKF) fuses these measurements to estimate each UAV's position.</p>
 <p>The UAVs communicate over ZigBee. Any member can lead the formation, and each UAV can also be operated manually with its own controller.</p>
 </div>
 </div>
@@ -75,7 +82,10 @@
 <h2 id="demo-robotic-arm-title"><span class="demo-index">Demo 3</span><span class="demo-heading-text">Medical Robotic Arm with Wireless Control</span></h2>
 <div class="demo-layout">
 <figure class="demo-figure">
-<img src="demos/Arm.gif" alt="Programmable medical robotic arm demonstration" loading="lazy" width="720" height="480" />
+<video controls playsinline preload="none" width="720" height="480" poster="demos/Arm.webp" aria-labelledby="demo-robotic-arm-title">
+<source src="demos/Arm.mp4" type="video/mp4">
+<a href="demos/Arm.mp4">Watch the robotic arm demo (MP4)</a>
+</video>
 </figure>
 <div class="demo-copy">
 <p class="demo-credit">Designed by <b>Zijian Zhang</b>.</p>
@@ -88,7 +98,10 @@
 <h2 id="demo-sensor-node-title"><span class="demo-index">Demo 4</span><span class="demo-heading-text">Networked Sensor Node for Motor Fault Detection</span></h2>
 <div class="demo-layout">
 <figure class="demo-figure">
-<img src="demos/Node.gif" alt="Networked sensor node collecting data for industrial motor fault detection" loading="lazy" width="720" height="480" />
+<video controls playsinline preload="none" width="720" height="480" poster="demos/Node.webp" aria-labelledby="demo-sensor-node-title">
+<source src="demos/Node.mp4" type="video/mp4">
+<a href="demos/Node.mp4">Watch the sensor node demo (MP4)</a>
+</video>
 </figure>
 <div class="demo-copy">
 <p class="demo-credit">Designed by <b>Zijian Zhang</b>.</p>
@@ -101,7 +114,10 @@
 <h2 id="demo-tinker-title"><span class="demo-index">Demo 5</span><span class="demo-heading-text">Tinker Household Robot for RoboCup@Home</span></h2>
 <div class="demo-layout">
 <figure class="demo-figure">
-<img src="demos/Robot.gif" alt="Tinker household robot navigating and manipulating in a domestic environment" loading="lazy" width="720" height="480" />
+<video controls playsinline preload="none" width="720" height="480" poster="demos/Robot.webp" aria-labelledby="demo-tinker-title">
+<source src="demos/Robot.mp4" type="video/mp4">
+<a href="demos/Robot.mp4">Watch the Tinker robot demo (MP4)</a>
+</video>
 </figure>
 <div class="demo-copy">
 <p class="demo-credit">Designed by the Tinker team at Tsinghua University (team members: Jianghao Huo, Han Zhang, Lubin Ye, Haocheng Ma, Cuijie Xu, <b>Zijian Zhang</b>, Tengfei Zhang, Haitian Shi, Xinyu Han).</p>
@@ -113,7 +129,7 @@
 <div class="demo-resources" aria-label="Tinker robot resources"><a href="pubs/Conference_paper/Tinker.pdf">Paper</a><a href="https://www.youtube.com/watch?v=IS0VIExTx0k">Video</a><a href="https://tdp.robocup.org/tdp/2019-tdp-tinker-robocuphome-open-platform/">Official archive</a></div>
 </div>
 </div>
-</section></div><footer class="site-footer"><span>Zijian Zhang</span><a href="mailto:zhangzij15@tsinghua.org.cn">Email</a><a href="publication-list.html">Full publication list</a><a class="site-back-to-top" href="#page-top">Back to top <span aria-hidden="true">↑</span></a></footer></article>
+</section></div><footer class="site-footer"><span>Zijian Zhang</span><a href="mailto:zhangzij15@tsinghua.org.cn">Email</a><a href="publication-list.html">Compact reference list</a><a class="site-back-to-top" href="#page-top">Back to top <span aria-hidden="true">↑</span></a></footer></article>
 </main>
 </body>
 </html>

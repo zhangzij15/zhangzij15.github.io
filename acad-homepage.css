@@ -1304,6 +1304,26 @@ img { max-width: 100%; height: auto; }
   line-height: 1.6;
 }
 .figure-viewer__caption a { color: var(--primary); font-weight: 600; }
+.awards-page .figure-viewer__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+}
+.figure-viewer__pages { display: flex; align-items: center; gap: 8px; }
+.figure-viewer__pages span { font-variant-numeric: tabular-nums; }
+.figure-viewer__pages button {
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+}
+.figure-viewer__pages button:disabled { opacity: .5; cursor: default; }
 
 /* Compact Publication List (Elevated Academic Reading Folio) */
 .reference-main.site-main { display: block; width: min(1020px, calc(100% - 64px)); padding-top: 34px; }
@@ -1435,6 +1455,11 @@ img { max-width: 100%; height: auto; }
   transform: translateY(-2px);
 }
 .project-figure img { display: block; width: 100%; height: auto; max-height: 350px; object-fit: contain; }
+.project-figure figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  text-align: center;
+}
 #layout-content .project-title {
   margin: 0 0 6px;
   color: var(--ink-strong);
@@ -1516,7 +1541,14 @@ img { max-width: 100%; height: auto; }
   background: #ffffff;
   box-shadow: var(--shadow-soft);
 }
-.demo-figure img { display: block; width: 100%; height: auto; border: 0; border-radius: 6px; }
+.demo-figure img,
+.demo-figure video { display: block; width: 100%; height: auto; border: 0; border-radius: 6px; }
+.demo-figure figcaption {
+  margin: 8px 4px 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
 .demo-copy { min-width: 0; text-wrap: pretty; }
 #layout-content .demo-copy p { margin: 0 0 13px; font-size: 15px; line-height: 1.78; }
 #layout-content .demo-copy .demo-credit {

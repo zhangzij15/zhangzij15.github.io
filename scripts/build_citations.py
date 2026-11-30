@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-STYLE_VERSION = '20261124-ux'
+STYLE_VERSION = '20261130'
 MONTHS = ("", "Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.",
           "Aug.", "Sep.", "Oct.", "Nov.", "Dec.")
 JOURNALS = {
@@ -337,7 +337,7 @@ def refresh_publication_list(records, patents):
     header = re.search(r'<header class="site-masthead">.*?</header>', source, re.S)[0]
     header = header.replace('aria-current="page"', 'aria-current="location"')
     footer = re.search(r'<footer class="site-footer">.*?</footer>', source, re.S)[0]
-    footer = footer.replace('<a href="publication-list.html">Full publication list</a>',
+    footer = footer.replace('<a href="publication-list.html">Compact reference list</a>',
                             '<a href="publications.html">Detailed publications</a>')
     groups = [
         ('book-chapters', 'Book Chapters', [r for r in records if r['id'].startswith('B')]),
