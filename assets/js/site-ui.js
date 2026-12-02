@@ -381,6 +381,8 @@
     }
 
     const showImage = (src, altText) => {
+      const zoomButton = viewer.querySelector('.figure-viewer__zoom');
+      if (zoomButton) zoomButton.disabled = true;
       status.textContent = 'Loading image…';
       status.hidden = false;
       image.hidden = true;

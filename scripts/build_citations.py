@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-STYLE_VERSION = '20261202'
+STYLE_VERSION = '20261202-layout'
 MONTHS = ("", "Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.",
           "Aug.", "Sep.", "Oct.", "Nov.", "Dec.")
 JOURNALS = {
@@ -400,7 +400,7 @@ def refresh_publication_list(records, patents):
 <link rel="stylesheet" href="acad-homepage.css?v={STYLE_VERSION}">
 <link rel="shortcut icon" type="image/x-icon" href="Tsinghua.ico">
 <title>Publication List | Zijian Zhang</title>
-<script src="assets/js/site-ui.js?v=20261202" defer></script>
+<script src="assets/js/site-ui.js?v={STYLE_VERSION}" defer></script>
 </head>
 <body class="publications-page publication-list-page academic-subpage" id="page-top">
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -410,8 +410,8 @@ def refresh_publication_list(records, patents):
 <p class="reference-back"><a href="publications.html">← Back to Publications</a></p>
 <div id="toptitle"><div class="reference-title-row"><h1>Publication List</h1><p class="reference-byline"><strong>Zijian Zhang · 张子健</strong></p></div>
 <p class="page-intro">Complete IEEE-style references for publications and patents.</p></div>
-<p class="publication-note">* denotes the corresponding author.</p>
 {navigation}
+<p class="publication-note">* denotes the corresponding author.</p>
 {body}
 </div>{footer}</article>
 </main>
