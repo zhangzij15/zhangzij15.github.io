@@ -102,6 +102,31 @@
     update();
   }
 
+  function initProfileDisclosure() {
+    const links = document.querySelector('.site-profile-links');
+    if (!links) return;
+    const secondaryItems = links.querySelectorAll(':scope > :not(a[href^="mailto:"]):not(a[href^="https://scholar.google.com/"])');
+    if (!secondaryItems.length) return;
+
+    const details = document.createElement('div');
+    details.className = 'profile-details';
+    details.id = 'profile-details';
+    details.append(...secondaryItems);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'profile-details-toggle';
+    button.textContent = 'More profiles';
+    button.setAttribute('aria-controls', details.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!expanded));
+    });
+    links.classList.add('has-profile-details');
+    links.append(button, details);
+  }
+
   function initPublicationFilter() {
     if (!document.body.classList.contains('publications-page') ||
         document.body.classList.contains('publication-list-page')) return;
@@ -267,6 +292,54 @@
       '</div>';
     document.body.appendChild(viewer);
     return viewer;
+  }
+
+  function initFigureZoom() {
+    const viewer = document.getElementById('publication-figure-viewer');
+    if (!viewer || typeof viewer.showModal !== 'function') return;
+
+    const stage = viewer.querySelector('.figure-viewer__stage');
+    const image = stage.querySelector('img');
+    const close = viewer.querySelector('.figure-viewer__close');
+    const zoom = document.createElement('button');
+    zoom.className = 'figure-viewer__zoom';
+    zoom.type = 'button';
+    zoom.disabled = true;
+    zoom.setAttribute('aria-label', 'Enlarge image');
+    zoom.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+      '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg>';
+    close.before(zoom);
+    stage.setAttribute('role', 'region');
+    stage.setAttribute('aria-label', 'Image detail');
+
+    function setZoom(enlarged) {
+      stage.classList.toggle('is-enlarged', enlarged);
+      stage.tabIndex = enlarged ? 0 : -1;
+      zoom.setAttribute('aria-pressed', String(enlarged));
+      zoom.title = enlarged ? 'Fit image to window' : 'Enlarge image';
+      stage.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    }
+
+    setZoom(false);
+    zoom.addEventListener('click', () => setZoom(!stage.classList.contains('is-enlarged')));
+    // Pan by one line at a time so a held arrow cannot carry momentum onto the next page.
+    const arrowPan = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] };
+    stage.addEventListener('keydown', event => {
+      const offset = arrowPan[event.key];
+      if (!offset || !stage.classList.contains('is-enlarged') ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      stage.scrollBy({ left: offset[0], top: offset[1], behavior: 'instant' });
+    });
+    image.addEventListener('load', () => {
+      zoom.disabled = false;
+      stage.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    });
+    image.addEventListener('error', () => { zoom.disabled = true; });
+    viewer.addEventListener('close', () => {
+      zoom.disabled = true;
+      setZoom(false);
+    });
   }
 
   function initUnifiedLightbox() {
@@ -473,7 +546,9 @@
   }
 
   initThemeToggle();
+  initProfileDisclosure();
   initBackToTop();
   initPublicationFilter();
   initUnifiedLightbox();
+  initFigureZoom();
 })();

@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-STYLE_VERSION = '20261130'
+STYLE_VERSION = '20261202'
 MONTHS = ("", "Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.",
           "Aug.", "Sep.", "Oct.", "Nov.", "Dec.")
 JOURNALS = {
@@ -400,7 +400,7 @@ def refresh_publication_list(records, patents):
 <link rel="stylesheet" href="acad-homepage.css?v={STYLE_VERSION}">
 <link rel="shortcut icon" type="image/x-icon" href="Tsinghua.ico">
 <title>Publication List | Zijian Zhang</title>
-<script src="assets/js/site-ui.js?v=20261124" defer></script>
+<script src="assets/js/site-ui.js?v=20261202" defer></script>
 </head>
 <body class="publications-page publication-list-page academic-subpage" id="page-top">
 <a class="skip-link" href="#main-content">Skip to main content</a>
