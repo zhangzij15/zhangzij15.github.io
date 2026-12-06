@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-STYLE_VERSION = '20261202-layout'
+STYLE_VERSION = '20261206-readability'
 MONTHS = ("", "Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.",
           "Aug.", "Sep.", "Oct.", "Nov.", "Dec.")
 JOURNALS = {
@@ -29,21 +29,25 @@ JOURNALS = {
     "IEEE Transactions on Intelligent Transportation Systems": "IEEE Trans. Intell. Transp. Syst.",
     "IEEE Communications Magazine": "IEEE Commun. Mag.",
 }
-CONFERENCES = {
-    "C1": "IEEE Global Commun. Conf. (GLOBECOM)",
-    "C2": "IEEE Int. Conf. Commun. (ICC)",
-    "C3": "IEEE 21st Int. Workshop Signal Process. Adv. Wireless Commun. (SPAWC)",
-    "C4": "11th Int. Conf. Wireless Commun. Signal Process. (WCSP)",
-    "C5": "IEEE Wireless Commun. Netw. Conf. (WCNC)",
-    "C6": "IEEE Int. Conf. Commun. (ICC)",
-    "C7": "IEEE Global Commun. Conf. (GLOBECOM)",
-    "C8": "IEEE 93rd Veh. Technol. Conf. (VTC-Spring)",
-    "C9": "IEEE Int. Conf. Commun. Workshops (ICC Workshops)",
-    "C10": "IEEE Int. Symp. Inf. Theory (ISIT)",
-    "C11": "IEEE 97th Veh. Technol. Conf. (VTC-Spring)",
-    "C12": "IEEE Global Commun. Conf. (GLOBECOM)",
-    "C13": "IEEE 95th Veh. Technol. Conf. (VTC-Spring)",
-    "C14": "IEEE Int. Conf. Commun. (ICC)",
+CONFERENCES_BY_DOI = {
+    "10.1109/icc52391.2025.11161466": "IEEE Int. Conf. Commun. (ICC)",
+    "10.1109/iccworkshops67674.2025.11162249": "IEEE Int. Conf. Commun. Workshops (ICC Workshops)",
+    "10.1109/wcnc57260.2024.10571302": "IEEE Wireless Commun. Netw. Conf. (WCNC)",
+    "10.1109/globecom48099.2022.10001687": "IEEE Global Commun. Conf. (GLOBECOM)",
+    "10.1109/icc45855.2022.9839220": "IEEE Int. Conf. Commun. (ICC)",
+    "10.1109/vtc2021-spring51267.2021.9448858": "IEEE 93rd Veh. Technol. Conf. (VTC-Spring)",
+    "10.1109/spawc48557.2020.9154244": "IEEE 21st Int. Workshop Signal Process. Adv. Wireless Commun. (SPAWC)",
+    "10.1109/wcsp.2019.8928120": "11th Int. Conf. Wireless Commun. Signal Process. (WCSP)",
+    "10.1109/icc52391.2025.11161432": "IEEE Int. Conf. Commun. (ICC)",
+    "10.1109/globecom54140.2023.10437041": "IEEE Global Commun. Conf. (GLOBECOM)",
+    "10.1109/vtc2023-spring57618.2023.10199467": "IEEE 97th Veh. Technol. Conf. (VTC-Spring)",
+    "10.1109/isit50566.2022.9834758": "IEEE Int. Symp. Inf. Theory (ISIT)",
+    "10.1109/vtc2022-spring54318.2022.9860745": "IEEE 95th Veh. Technol. Conf. (VTC-Spring)",
+    "10.1109/globecom46510.2021.9685418": "IEEE Global Commun. Conf. (GLOBECOM)",
+}
+HEATH_JR_DOIS = {
+    "10.1109/twc.2024.3515135",
+    "10.1109/wcnc57260.2024.10571302",
 }
 # Preserve acronyms and proper names when converting article titles to sentence case.
 TITLE_TERMS = {
@@ -55,7 +59,7 @@ TITLE_TERMS = {
 ACTION_ROW = re.compile(r'<div class="publication-actions">(?P<links>.*?)</div>', re.S)
 BUTTON_BLOCK = re.compile(r'<!-- citation-button:[^>]+ -->.*?<!-- /citation-button -->', re.S)
 PANEL_BLOCK = re.compile(r'<!-- citation-panel:[^>]+ -->.*?<!-- /citation-panel -->', re.S)
-SCRIPT_TAG = '<script src="assets/js/citations.js?v=20261124" defer></script>'
+SCRIPT_TAG = f'<script src="assets/js/citations.js?v={STYLE_VERSION}" defer></script>'
 SCRIPT_BLOCK = re.compile(r'<script\b[^>]*src="assets/js/citations\.js(?:\?[^\"]*)?"[^>]*>\s*</script>\n?', re.I)
 RECOGNITION_ROW = re.compile(r'<p class="publication-recognition">(.*?)</p>', re.S)
 RECOGNITION_ICONS = {
@@ -123,13 +127,14 @@ def emphasize_supplied_owner(authors):
     return marked
 
 
-def author_name(author, record_id, personalize=False, corresponding=False):
+def author_name(author, record, personalize=False, corresponding=False):
     initials = []
     for part in author['given'].split():
         initials.append('-'.join(piece[0].upper() + '.' for piece in part.split('-') if piece))
     name = ' '.join(initials) + ' ' + author['family']
-    # The bylines in the linked J6/C5 papers explicitly include the suffix.
-    if record_id in ('J6', 'C5') and author['family'] == 'Heath':
+    # The bylines in the linked FAS journal/conference papers explicitly include the suffix.
+    doi = (record.get('doi') or '').lower()
+    if doi in HEATH_JR_DOIS and author['family'] == 'Heath':
         name += ', Jr.'
     name_html = html.escape(name)
     if (personalize and author['given'].strip().casefold() == 'zijian'
@@ -139,7 +144,7 @@ def author_name(author, record_id, personalize=False, corresponding=False):
 
 
 def author_list(record, personalize=False, corresponding=False):
-    names = [author_name(a, record['id'], personalize, corresponding) for a in record['authors']]
+    names = [author_name(a, record, personalize, corresponding) for a in record['authors']]
     if len(names) == 1:
         return names[0]
     if len(names) == 2:
@@ -159,7 +164,7 @@ def page_text(pages):
 def citation_html(record, personalize=False, corresponding=False):
     record_id = record['id']
     title = sentence_title(record['title'])
-    if record_id in ('O1', 'O2'):
+    if record.get('publication_status', '').startswith('demonstration'):
         # These are demonstrations, not verified paginated proceedings papers.
         authors = re.sub(r'\s+,', ',', record['authors_supplied'])
         venue = re.sub(r'^Demonstration at ', '', record['recommended_venue_html']).rstrip('.')
@@ -184,18 +189,18 @@ def citation_html(record, personalize=False, corresponding=False):
                 fields.append('Art. no. ' + str(record['article_number']))
             fields.append(date_text(record))
         body = ', '.join(fields)
-    elif record_id.startswith('C'):
+    elif re.match(r'^C\d+$', record_id):
         location = re.search(r'</i>, (.*?), pp\.', record['recommended_venue_html'])
         if not location:
             raise ValueError('Missing verified conference location: ' + record_id)
-        body = ('in <i>Proc. ' + CONFERENCES[record_id] + '</i>, '
+        body = ('in <i>Proc. ' + CONFERENCES_BY_DOI[record['doi'].lower()] + '</i>, '
                 + html.escape(html.unescape(location[1])) + ', ' + date_text(record)
                 + ', pp. ' + page_text(record['pages']))
     elif record_id == 'B1':
         body = ('in <i>' + html.escape(record['venue'])
                 + '</i>. Wiley-IEEE Press, ' + date_text(record)
                 + ', ch. 2, pp. ' + page_text(record['pages']))
-    elif record_id == 'O3':
+    elif 'team description paper' in record.get('publication_status', ''):
         return (lead + '<i>RoboCup@Home 2019, Open Platform League</i>, team description paper, '
                 + '2019. [Online]. Available: '
                 + 'https://tdp.robocup.org/tdp/2019-tdp-tinker-robocuphome-open-platform/')
@@ -247,6 +252,8 @@ def refresh_page(path, records):
     if path.stem == 'projects' and sum(counts.values()) != len(ACTION_ROW.findall(source)):
         raise ValueError('A selected project paper has no citation')
     source = re.sub(r'acad-homepage\.css\?v=[^\"]+', 'acad-homepage.css?v=' + STYLE_VERSION, source)
+    source = re.sub(r'assets/js/site-ui\.js\?v=[^\"]+', 'assets/js/site-ui.js?v=' + STYLE_VERSION, source)
+    source = re.sub(r'assets/js/publication-figures\.js\?v=[^\"]+', 'assets/js/publication-figures.js?v=' + STYLE_VERSION, source)
     source = SCRIPT_BLOCK.sub('', source)
     source = source.replace('</head>', SCRIPT_TAG + '\n</head>')
     if source != original:
@@ -280,16 +287,26 @@ def patent_citation_html(record, personalize=False):
         raise ValueError('Unknown patent jurisdiction: ' + number)
     title = record['official_title']
     chinese = record['id'].startswith('CN')
-    language = '(in Chinese), ' if chinese else ''
-    title_html = html.escape(title)
-    if chinese:
-        title_html = '<span lang="zh-CN">' + title_html + '</span>'
     inventors = html.escape(record['inventors'])
     if personalize:
         inventors = emphasize_supplied_owner(inventors)
-    return (inventors + ', “' + title_html
-            + ',” ' + language + kind + ' ' + html.escape(number)
+    if chinese:
+        title_html = '<span lang="zh-CN">' + html.escape(title) + '</span>'
+        en_title = (record.get('title') or '').strip()
+        en_gloss = ' [' + html.escape(en_title) + ']' if en_title else ''
+        return (inventors + ', “' + title_html + '”' + en_gloss
+                + ' (in Chinese), ' + kind + ' ' + html.escape(number)
+                + ', ' + patent_date + '.')
+    return (inventors + ', “' + html.escape(title)
+            + ',” ' + kind + ' ' + html.escape(number)
             + ', ' + patent_date + '.')
+
+
+def patent_status_badge_html(record):
+    granted = bool(record['verified_identifiers'].get('grant_publication_number'))
+    cls = 'patent-badge patent-badge--granted' if granted else 'patent-badge patent-badge--published'
+    label = 'Granted' if granted else 'Published'
+    return f'<div class="reference-recognition"><span class="{cls}">{label}</span></div>'
 
 
 def reference_resources_html(entry, title):
@@ -319,13 +336,33 @@ def reference_resources_html(entry, title):
     return links_html, badges_html
 
 
+def parse_publication_subgroups(source):
+    """Extract exact section and subgroup structure from publications.html."""
+    section_map = {}
+    for sec_match in re.finditer(
+            r'<section class="publication-section" id="([^"]+)"[^>]*>(.*?)</section>',
+            source, re.S):
+        sec_id, sec_body = sec_match[1], sec_match[2]
+        subgroups = []
+        # Match optional <h3 class="publication-subgroup"> heading before each <ol>
+        for grp_match in re.finditer(
+                r'(?:<h3 class="publication-subgroup"[^>]*>(.*?)</h3>\s*)?<ol class="publication-list">(.*?)</ol>',
+                sec_body, re.S):
+            sub_label = grp_match[1].strip() if grp_match[1] else None
+            ids = re.findall(r'<span class="publication-number">((?:B|J|C|O|IP|CN)\d+)</span>', grp_match[2])
+            if ids:
+                subgroups.append((sub_label, ids))
+        section_map[sec_id] = subgroups
+    return section_map
+
+
 def refresh_publication_list(records, patents):
-    """Build an image-free reading view with the same order as Publications."""
+    """Build an image-free reading view with the same order and subgroups as Publications."""
     source = (ROOT / 'publications.html').read_text(encoding='utf-8')
     # The detailed page's explicitly marked bylines are the source of author roles.
     corresponding_ids = set()
     entries = {}
-    for entry in re.findall(r'<li class="publication-entry[^\"]*">.*?</li>', source, re.S):
+    for entry in re.findall(r'<li class="publication-entry[^\"]*"[^>]*>.*?</li>', source, re.S):
         record_id = re.search(r'<span class="publication-number">([^<]+)</span>', entry)
         byline = re.search(r'<p class="publication-authors">(.*?)</p>', entry, re.S)
         if record_id:
@@ -339,42 +376,54 @@ def refresh_publication_list(records, patents):
     footer = re.search(r'<footer class="site-footer">.*?</footer>', source, re.S)[0]
     footer = footer.replace('<a href="publication-list.html">Compact reference list</a>',
                             '<a href="publications.html">Detailed publications</a>')
+    by_id = {r['id']: r for r in records + patents}
+    subgroups_by_section = parse_publication_subgroups(source)
     groups = [
         ('book-chapters', 'Book Chapters', [r for r in records if r['id'].startswith('B')]),
         ('journal-papers', 'Journal Papers', [r for r in records if r['id'].startswith('J')]),
-        ('conference-papers', 'Conference Papers', [r for r in records if r['id'].startswith('C')]),
+        ('conference-papers', 'Conference Papers', [r for r in records if re.match(r'^C\d+$', r['id'])]),
         ('other-publications', 'Demos &amp; Other Contributions', [r for r in records if r['id'].startswith('O')]),
         ('international-patents', 'International Patents', [r for r in patents if r['id'].startswith('IP')]),
         ('chinese-patents', 'Chinese Patents', [r for r in patents if r['id'].startswith('CN')]),
     ]
     sections = []
     expected_ids = []
+    metadata_ids = [r['id'] for _, _, grp in groups for r in grp]
     number = 0
     for anchor, label, group in groups:
         if not group:
             continue
-        items = []
-        start = number + 1
-        for record in group:
-            number += 1
-            expected_ids.append(record['id'])
-            reference = (patent_citation_html(record, personalize=True)
-                         if record['id'].startswith(('IP', 'CN'))
-                         else citation_html(record, personalize=True,
-                                            corresponding=record['id'] in corresponding_ids))
-            links, recognition = reference_resources_html(entries[record['id']], record['title'])
-            items.append(f'<li id="reference-{record["id"].lower()}" data-publication-id="{record["id"]}">'
-                         f'<span class="reference-number">[{number}]</span>'
-                         f'<div class="reference-content"><p class="reference-text">{reference}</p>'
-                         f'{links}{recognition}</div></li>')
-        sections.append(f'<section class="reference-section" id="{anchor}" aria-labelledby="{anchor}-heading">\n'
-                        f'<h2 id="{anchor}-heading">{label}</h2>\n'
-                        f'<ol class="reference-list" start="{start}">\n'
-                        + '\n'.join(items) + '\n</ol>\n</section>')
-    # Catch an accidental mismatch with the detailed page instead of silently dropping papers.
+        sec_parts = [f'<section class="reference-section" id="{anchor}" aria-labelledby="{anchor}-heading">',
+                     f'<h2 id="{anchor}-heading">{label}</h2>']
+        subgroups = subgroups_by_section.get(anchor) or [(None, [r['id'] for r in group])]
+        for sub_label, sub_ids in subgroups:
+            if sub_label:
+                sec_parts.append(f'<h3 class="reference-subgroup">{sub_label}</h3>')
+            items = []
+            start = number + 1
+            for rec_id in sub_ids:
+                record = by_id[rec_id]
+                number += 1
+                expected_ids.append(record['id'])
+                is_patent = record['id'].startswith(('IP', 'CN'))
+                reference = (patent_citation_html(record, personalize=True)
+                             if is_patent
+                             else citation_html(record, personalize=True,
+                                                corresponding=record['id'] in corresponding_ids))
+                links, recognition = reference_resources_html(entries[record['id']], record['title'])
+                if is_patent:
+                    recognition = patent_status_badge_html(record)
+                items.append(f'<li id="reference-{record["id"].lower()}" data-publication-id="{record["id"]}">'
+                             f'<span class="reference-number">[{number}]</span>'
+                             f'<div class="reference-content"><p class="reference-text">{reference}</p>'
+                             f'{links}{recognition}</div></li>')
+            sec_parts.append(f'<ol class="reference-list" start="{start}">\n' + '\n'.join(items) + '\n</ol>')
+        sec_parts.append('</section>')
+        sections.append('\n'.join(sec_parts))
+    # Catch an accidental mismatch with the detailed page or metadata instead of silently dropping papers.
     page_order = re.findall(r'<span class="publication-number">((?:B|J|C|O|IP|CN)\d+)</span>', source)
-    if expected_ids != page_order:
-        raise ValueError('Publication-list order differs from the detailed Publications page')
+    if expected_ids != page_order or expected_ids != metadata_ids:
+        raise ValueError('Publication-list order differs from Publications page or metadata JSON')
     body = '\n'.join(sections)
     navigation = '<nav class="reference-nav" aria-label="Publication categories">' + ''.join(
         f'<a href="#{anchor}">{label}</a>' for anchor, label, group in groups if group
@@ -408,7 +457,7 @@ def refresh_publication_list(records, patents):
 <main class="site-main reference-main">
 <article class="site-content" id="main-content" tabindex="-1"><div id="layout-content">
 <p class="reference-back"><a href="publications.html">← Back to Publications</a></p>
-<div id="toptitle"><div class="reference-title-row"><h1>Publication List</h1><p class="reference-byline"><strong>Zijian Zhang · 张子健</strong></p></div>
+<div id="toptitle"><div class="reference-title-row"><h1>Publication List</h1><p class="reference-byline"><strong>Zijian Zhang · <span lang="zh">张子健</span></strong></p></div>
 <p class="page-intro">Complete IEEE-style references for publications and patents.</p></div>
 {navigation}
 <p class="publication-note">* denotes the corresponding author.</p>

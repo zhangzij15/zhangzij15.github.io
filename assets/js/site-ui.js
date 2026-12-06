@@ -135,22 +135,40 @@
     const sections = Array.from(document.querySelectorAll('.publication-section'));
     if (!nav || !sections.length) return;
 
+    const SEARCH_PARTS =
+      '.publication-number, .publication-title, .patent-title-zh, .publication-authors, ' +
+      '.publication-venue, .patent-status, .publication-recognition';
+
     const items = [];
     sections.forEach(section => {
       section.querySelectorAll('.publication-entry').forEach(entry => {
         const authorsEl = entry.querySelector('.publication-authors');
         const authorsText = authorsEl ? authorsEl.textContent.trim() : '';
+        const searchable = Array.from(entry.querySelectorAll(SEARCH_PARTS))
+          .map(node => node.textContent)
+          .join(' ')
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .trim();
         items.push({
           section,
+          list: entry.closest('ol.publication-list'),
           entry,
-          searchable: entry.textContent.toLowerCase().replace(/\s+/g, ' '),
-          firstAuthor: /^Z\.\s*Zhang\b/.test(authorsText),
+          searchable,
+          firstAuthor: /^Z\.\s*Zhang\b/.test(authorsText) || /\bZ\.\s*Zhang\s*\*/.test(authorsText),
           withCode: Boolean(entry.querySelector('.publication-actions a[href^="codes/"]')),
           honors: Boolean(entry.querySelector('.publication-recognition')),
         });
       });
     });
     if (!items.length) return;
+
+    const totalCounts = {
+      all: items.length,
+      first: items.filter(i => i.firstAuthor).length,
+      code: items.filter(i => i.withCode).length,
+      honors: items.filter(i => i.honors).length,
+    };
 
     const toolbar = document.createElement('div');
     toolbar.className = 'pub-toolbar';
@@ -159,14 +177,14 @@
     toolbar.innerHTML =
       '<div class="pub-search">' +
         '<span class="pub-search__icon">' + SEARCH_ICON + '</span>' +
-        '<input type="search" class="pub-search__input" placeholder="Search title, author, venue, or patent…" aria-label="Search publications and patents">' +
+        '<input type="search" class="pub-search__input" placeholder="Search title, author, or venue…" aria-label="Search publications and patents">' +
         '<button type="button" class="pub-search__clear" aria-label="Clear search" hidden>×</button>' +
       '</div>' +
       '<div class="pub-filters" role="group" aria-label="Quick filters">' +
-        '<button type="button" class="pub-filter is-active" data-filter="all" aria-pressed="true">All</button>' +
-        '<button type="button" class="pub-filter" data-filter="first" aria-pressed="false">First Author</button>' +
-        '<button type="button" class="pub-filter" data-filter="code" aria-pressed="false">With Code</button>' +
-        '<button type="button" class="pub-filter" data-filter="honors" aria-pressed="false">Honors / ESI</button>' +
+        `<button type="button" class="pub-filter is-active" data-filter="all" aria-pressed="true">All <span class="pub-filter__count">(${totalCounts.all})</span></button>` +
+        `<button type="button" class="pub-filter" data-filter="first" aria-pressed="false">First / Corr. Author <span class="pub-filter__count">(${totalCounts.first})</span></button>` +
+        `<button type="button" class="pub-filter" data-filter="code" aria-pressed="false">With Code <span class="pub-filter__count">(${totalCounts.code})</span></button>` +
+        `<button type="button" class="pub-filter" data-filter="honors" aria-pressed="false">Honors / ESI <span class="pub-filter__count">(${totalCounts.honors})</span></button>` +
       '</div>' +
       '<p class="pub-toolbar__count" role="status" aria-live="polite"></p>';
 
@@ -185,15 +203,43 @@
     const filterButtons = Array.from(toolbar.querySelectorAll('.pub-filter'));
     const countEl = toolbar.querySelector('.pub-toolbar__count');
     const resetBtn = emptyNotice.querySelector('.pub-empty__reset');
+    const navLinks = Array.from(nav.querySelectorAll('a[href^="#"]'));
+    const validFilters = new Set(['all', 'first', 'code', 'honors']);
     let activeFilter = 'all';
+    let clearedTimer = null;
 
-    const applyFilter = () => {
-      const query = input.value.trim().toLowerCase();
+    const syncButtons = () => {
+      filterButtons.forEach(btn => {
+        const active = btn.dataset.filter === activeFilter;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    const syncUrlParams = query => {
+      try {
+        const url = new URL(window.location.href);
+        if (query) url.searchParams.set('q', query);
+        else url.searchParams.delete('q');
+        if (activeFilter !== 'all') url.searchParams.set('filter', activeFilter);
+        else url.searchParams.delete('filter');
+        const nextUrl = url.pathname + (url.search ? url.search : '') + url.hash;
+        window.history.replaceState(null, '', nextUrl);
+      } catch (_) {}
+    };
+
+    const applyFilter = (options = {}) => {
+      const { syncUrl = true, clearedNotice = false } = options;
+      clearTimeout(clearedTimer);
+
+      const rawQuery = input.value.trim();
+      const query = rawQuery.toLowerCase();
       const tokens = query ? query.split(/\s+/) : [];
-      clearBtn.hidden = !query;
+      clearBtn.hidden = !rawQuery;
 
       let visibleTotal = 0;
       const sectionCounts = new Map(sections.map(s => [s, 0]));
+      const listCounts = new Map();
 
       items.forEach(item => {
         let ok = true;
@@ -206,35 +252,70 @@
         }
 
         item.entry.hidden = !ok;
+        if (item.list && !listCounts.has(item.list)) listCounts.set(item.list, 0);
         if (ok) {
           visibleTotal += 1;
           sectionCounts.set(item.section, sectionCounts.get(item.section) + 1);
+          if (item.list) listCounts.set(item.list, listCounts.get(item.list) + 1);
         }
       });
 
       sections.forEach(section => {
-        section.hidden = sectionCounts.get(section) === 0;
+        const secVisible = sectionCounts.get(section) || 0;
+        section.hidden = secVisible === 0;
+        section.querySelectorAll('ol.publication-list').forEach(list => {
+          const listVisible = listCounts.get(list) || 0;
+          list.hidden = listVisible === 0;
+          const prev = list.previousElementSibling;
+          if (prev && prev.classList.contains('publication-subgroup')) {
+            prev.hidden = listVisible === 0;
+          }
+        });
+      });
+
+      navLinks.forEach(link => {
+        const target = document.getElementById(link.getAttribute('href').slice(1));
+        const empty = Boolean(target && sectionCounts.has(target) && sectionCounts.get(target) === 0);
+        link.classList.toggle('is-empty', empty);
       });
 
       const isFiltered = activeFilter !== 'all' || tokens.length > 0;
-      countEl.textContent = isFiltered
+      const baseCountText = isFiltered
         ? `Showing ${visibleTotal} of ${items.length} entries`
         : `${items.length} entries`;
+      if (clearedNotice && !isFiltered) {
+        countEl.textContent = `Filters cleared · ${baseCountText}`;
+        clearedTimer = window.setTimeout(() => {
+          if (countEl.textContent.startsWith('Filters cleared')) {
+            countEl.textContent = baseCountText;
+          }
+        }, 3500);
+      } else {
+        countEl.textContent = baseCountText;
+      }
       emptyNotice.hidden = visibleTotal > 0;
+
+      if (syncUrl) syncUrlParams(rawQuery);
     };
 
-    const resetAll = () => {
+    const resetAll = (options = {}) => {
       input.value = '';
       activeFilter = 'all';
-      filterButtons.forEach(btn => {
-        const active = btn.dataset.filter === 'all';
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-      applyFilter();
+      syncButtons();
+      applyFilter(options);
     };
 
-    input.addEventListener('input', applyFilter);
+    // Hydrate initial search & filter state from URL query string (?q=...&filter=...).
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qParam = params.get('q');
+      const fParam = params.get('filter');
+      if (qParam) input.value = qParam;
+      if (fParam && validFilters.has(fParam)) activeFilter = fParam;
+      syncButtons();
+    } catch (_) {}
+
+    input.addEventListener('input', () => applyFilter());
     clearBtn.addEventListener('click', () => {
       input.value = '';
       applyFilter();
@@ -248,11 +329,7 @@
     filterButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         activeFilter = btn.dataset.filter;
-        filterButtons.forEach(other => {
-          const active = other === btn;
-          other.classList.toggle('is-active', active);
-          other.setAttribute('aria-pressed', String(active));
-        });
+        syncButtons();
         applyFilter();
       });
     });
@@ -263,11 +340,11 @@
       if (!link) return;
       const target = document.getElementById(link.getAttribute('href').slice(1));
       if (target && target.hidden) {
-        resetAll();
+        resetAll({ clearedNotice: true });
       }
     });
 
-    applyFilter();
+    applyFilter({ syncUrl: false });
   }
 
   function ensureViewerDialog() {
@@ -316,12 +393,19 @@
       stage.classList.toggle('is-enlarged', enlarged);
       stage.tabIndex = enlarged ? 0 : -1;
       zoom.setAttribute('aria-pressed', String(enlarged));
-      zoom.title = enlarged ? 'Fit image to window' : 'Enlarge image';
+      const label = enlarged ? 'Fit image to window' : 'Enlarge image';
+      zoom.setAttribute('aria-label', label);
+      zoom.title = label;
+      image.title = enlarged ? 'Click to fit image to window' : 'Click to enlarge image';
       stage.scrollTo({ left: 0, top: 0, behavior: 'instant' });
     }
 
     setZoom(false);
     zoom.addEventListener('click', () => setZoom(!stage.classList.contains('is-enlarged')));
+    image.addEventListener('click', () => {
+      if (!zoom.disabled) setZoom(!stage.classList.contains('is-enlarged'));
+    });
+
     // Pan by one line at a time so a held arrow cannot carry momentum onto the next page.
     const arrowPan = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] };
     stage.addEventListener('keydown', event => {
@@ -329,6 +413,7 @@
       if (!offset || !stage.classList.contains('is-enlarged') ||
           event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
+      event.stopPropagation();
       stage.scrollBy({ left: offset[0], top: offset[1], behavior: 'instant' });
     });
     image.addEventListener('load', () => {
@@ -336,7 +421,12 @@
       stage.scrollTo({ left: 0, top: 0, behavior: 'instant' });
     });
     image.addEventListener('error', () => { zoom.disabled = true; });
+    viewer.addEventListener('viewer:reset-zoom', () => {
+      zoom.disabled = true;
+      setZoom(false);
+    });
     viewer.addEventListener('close', () => {
+      if (viewer.open) return;
       zoom.disabled = true;
       setZoom(false);
     });
@@ -351,6 +441,7 @@
     const viewer = ensureViewerDialog();
     if (!viewer || typeof viewer.showModal !== 'function') return;
 
+    const stage = viewer.querySelector('.figure-viewer__stage');
     const image = viewer.querySelector('.figure-viewer__image');
     const title = viewer.querySelector('.figure-viewer__title');
     const caption = viewer.querySelector('.figure-viewer__caption');
@@ -359,6 +450,7 @@
     let opener = null;
     let fallbackSrc = null;
     let pressedOnBackdrop = false;
+    let activeStepHandler = null;
 
     const IMAGE_LINK_RE = /\.(png|jpe?g|webp|gif)(?:$|\?)/i;
 
@@ -381,8 +473,7 @@
     }
 
     const showImage = (src, altText) => {
-      const zoomButton = viewer.querySelector('.figure-viewer__zoom');
-      if (zoomButton) zoomButton.disabled = true;
+      viewer.dispatchEvent(new CustomEvent('viewer:reset-zoom'));
       status.textContent = 'Loading image…';
       status.hidden = false;
       image.hidden = true;
@@ -390,14 +481,16 @@
       image.src = src;
     };
 
-    const openViewer = (trigger, headingText, primarySrc, altText, captionNodes, fallback) => {
-      if (viewer.open) return;
+    const openViewer = (trigger, headingText, primarySrc, altText, captionNodes, fallback, isPhoto) => {
       opener = trigger;
       fallbackSrc = fallback || null;
+      viewer.classList.toggle('figure-viewer--photo', Boolean(isPhoto));
       title.textContent = headingText;
       caption.replaceChildren(...captionNodes);
-      document.documentElement.classList.add('figure-viewer-open');
-      viewer.showModal();
+      if (!viewer.open) {
+        document.documentElement.classList.add('figure-viewer-open');
+        viewer.showModal();
+      }
       showImage(primarySrc, altText);
     };
 
@@ -421,43 +514,149 @@
       }
 
       function turn(step) {
-        page += step;
+        const nextPage = page + step;
+        if (nextPage < 1 || nextPage > count) return;
+        page = nextPage;
         update();
         onChange(page);
       }
 
       previous.addEventListener('click', () => turn(-1));
       next.addEventListener('click', () => turn(1));
+      activeStepHandler = dir => turn(dir);
       update();
       return nav;
+    }
+
+    function makeGalleryNav(index, total, labelText, onStep) {
+      const nav = document.createElement('nav');
+      nav.className = 'figure-viewer__nav';
+      nav.setAttribute('aria-label', labelText);
+      nav.innerHTML =
+        `<button type="button" class="figure-viewer__step" data-dir="-1" aria-label="Previous ${labelText.toLowerCase()}">‹ Prev</button>` +
+        '<span class="figure-viewer__counter" aria-live="polite" aria-atomic="true"></span>' +
+        `<button type="button" class="figure-viewer__step" data-dir="1" aria-label="Next ${labelText.toLowerCase()}">Next ›</button>`;
+      const [prevBtn, counter, nextBtn] = nav.children;
+      prevBtn.disabled = index <= 0;
+      nextBtn.disabled = index >= total - 1;
+      counter.textContent = `${index + 1} / ${total}`;
+      prevBtn.addEventListener('click', () => onStep(-1, prevBtn));
+      nextBtn.addEventListener('click', () => onStep(1, nextBtn));
+      return nav;
+    }
+
+    function restoreStepFocus(triggerButton) {
+      if (!triggerButton) return;
+      const dir = triggerButton.dataset.dir;
+      const replacement = viewer.querySelector(`.figure-viewer__step[data-dir="${dir}"]`);
+      const fallback = viewer.querySelector(`.figure-viewer__step[data-dir="${dir === '-1' ? '1' : '-1'}"]`);
+      if (replacement && !replacement.disabled) replacement.focus();
+      else if (fallback && !fallback.disabled) fallback.focus();
+    }
+
+    function openAwardLink(link, focusBtn) {
+      const item = link.closest('li');
+      const year = item && item.querySelector('.award-year');
+      const desc = item && item.querySelector('.award-content > p');
+      const label = desc ? desc.textContent.trim().replace(/\.$/, '') : 'Award Certificate';
+      const heading = link.dataset.previewTitle || (year ? `${year.textContent.trim()} · ${label}` : label);
+      const preview = link.dataset.preview || link.href;
+      const pageCount = Number(link.dataset.pages || 1);
+      const pageSrc = page => preview.replace('{page}', String(page));
+      const pageAlt = page => pageCount > 1 ? `${heading}, page ${page} of ${pageCount}` : heading;
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'figure-viewer__caption-text';
+      const openLink = document.createElement('a');
+      openLink.href = link.href;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener';
+      openLink.textContent = link.dataset.preview ? 'Open original PDF' : 'Open original image';
+      textWrap.append(openLink);
+
+      const nodes = [textWrap];
+      activeStepHandler = null;
+      if (pageCount > 1) {
+        nodes.push(makePageNav(pageCount, page => showImage(pageSrc(page), pageAlt(page))));
+      } else {
+        const singleLinks = Array.from(document.querySelectorAll('.award-resources a.lightbox-trigger'))
+          .filter(l => Number(l.dataset.pages || 1) <= 1);
+        const idx = singleLinks.indexOf(link);
+        if (singleLinks.length > 1 && idx !== -1) {
+          const stepAward = (delta, btn) => {
+            const nextIdx = idx + delta;
+            if (nextIdx < 0 || nextIdx >= singleLinks.length) return;
+            openAwardLink(singleLinks[nextIdx], btn || null);
+          };
+          activeStepHandler = delta => stepAward(delta, null);
+          nodes.push(makeGalleryNav(idx, singleLinks.length, 'Certificate', stepAward));
+        }
+      }
+      openViewer(link, heading, pageSrc(1), pageAlt(1), nodes, null, true);
+      restoreStepFocus(focusBtn);
+    }
+
+    function openProjectLink(link, focusBtn) {
+      const thumb = link.querySelector('img');
+      if (!thumb) return;
+      const figure = link.closest('.project-figure');
+      const entry = link.closest('.project-entry');
+      const headingEl = entry && entry.querySelector('.project-title');
+      const heading = headingEl ? headingEl.textContent.trim() : 'Research Figure';
+      const rawSrc = thumb.getAttribute('src') || '';
+      const pubMatch = rawSrc.match(/^assets\/publications\/([^/]+)\.png$/);
+      const hiResSrc = pubMatch ? `assets/publications/full/${pubMatch[1]}.webp` : thumb.src;
+      const isPhoto = Boolean(figure && figure.classList.contains('project-figure--photo'));
+
+      // Extract descriptive caption text (preferring informative figcaption text, else img.alt).
+      let captionDesc = thumb.alt || '';
+      const figcap = figure && figure.querySelector('figcaption');
+      if (figcap) {
+        const clone = figcap.cloneNode(true);
+        clone.querySelectorAll('a').forEach(a => a.remove());
+        const plain = clone.textContent.replace(/[·\s]+$/g, '').trim();
+        if (plain.length > 20) captionDesc = plain;
+      }
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'figure-viewer__caption-text';
+      if (captionDesc) {
+        textWrap.append(document.createTextNode(captionDesc + ' · '));
+      }
+      const pdfLink = document.createElement('a');
+      pdfLink.href = link.href;
+      pdfLink.target = '_blank';
+      pdfLink.rel = 'noopener';
+      pdfLink.textContent = 'Read source paper (PDF)';
+      textWrap.append(pdfLink);
+
+      const nodes = [textWrap];
+      activeStepHandler = null;
+      const projLinks = Array.from(document.querySelectorAll('.project-figure > a.lightbox-trigger'));
+      const idx = projLinks.indexOf(link);
+      if (projLinks.length > 1 && idx !== -1) {
+        const stepProject = (delta, btn) => {
+          const nextIdx = idx + delta;
+          if (nextIdx < 0 || nextIdx >= projLinks.length) return;
+          openProjectLink(projLinks[nextIdx], btn || null);
+        };
+        activeStepHandler = delta => stepProject(delta, null);
+        nodes.push(makeGalleryNav(idx, projLinks.length, 'Figure', stepProject));
+      }
+
+      openViewer(link, heading, hiResSrc, thumb.alt || heading, nodes, pubMatch ? thumb.src : null, isPhoto);
+      restoreStepFocus(focusBtn);
     }
 
     document.addEventListener('click', event => {
       const link = event.target.closest('a.lightbox-trigger');
       if (!link || event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (viewer.open) return;
 
       if (isAwards) {
         event.preventDefault();
-        const item = link.closest('li');
-        const year = item && item.querySelector('.award-year');
-        const desc = item && item.querySelector('.award-content > p');
-        const label = desc ? desc.textContent.trim().replace(/\.$/, '') : 'Award Certificate';
-        const heading = link.dataset.previewTitle || (year ? `${year.textContent.trim()} · ${label}` : label);
-        const preview = link.dataset.preview || link.href;
-        const pageCount = Number(link.dataset.pages || 1);
-        const pageSrc = page => preview.replace('{page}', String(page));
-        const pageAlt = page => pageCount > 1 ? `${heading}, page ${page} of ${pageCount}` : heading;
-        const openLink = document.createElement('a');
-        openLink.href = link.href;
-        openLink.target = '_blank';
-        openLink.rel = 'noopener';
-        openLink.textContent = link.dataset.preview ? 'Open original PDF' : 'Open original image';
-        const nodes = [openLink];
-        if (pageCount > 1) {
-          nodes.unshift(makePageNav(pageCount, page => showImage(pageSrc(page), pageAlt(page))));
-        }
-        openViewer(link, heading, pageSrc(1), pageAlt(1), nodes);
+        openAwardLink(link, null);
         return;
       }
 
@@ -465,25 +664,7 @@
         const thumb = link.querySelector('img');
         if (!thumb) return;
         event.preventDefault();
-        const entry = link.closest('.project-entry');
-        const headingEl = entry && entry.querySelector('.project-title');
-        const heading = headingEl ? headingEl.textContent.trim() : 'Research Figure';
-        const rawSrc = thumb.getAttribute('src') || '';
-        const pubMatch = rawSrc.match(/^assets\/publications\/([^/]+)\.png$/);
-        const hiResSrc = pubMatch ? `assets/publications/full/${pubMatch[1]}.webp` : thumb.src;
-
-        const nodes = [];
-        if (thumb.alt) {
-          nodes.push(document.createTextNode(thumb.alt + ' · '));
-        }
-        const pdfLink = document.createElement('a');
-        pdfLink.href = link.href;
-        pdfLink.target = '_blank';
-        pdfLink.rel = 'noopener';
-        pdfLink.textContent = 'Read source paper (PDF)';
-        nodes.push(pdfLink);
-
-        openViewer(link, heading, hiResSrc, thumb.alt || heading, nodes, pubMatch ? thumb.src : null);
+        openProjectLink(link, null);
       }
     });
 
@@ -509,17 +690,29 @@
     closeButton.addEventListener('click', () => viewer.close());
 
     viewer.addEventListener('keydown', event => {
-      if (event.key !== 'Tab') return;
-      const controls = viewer.querySelectorAll('button:not([disabled]), a[href]');
-      if (!controls.length) return;
-      const first = controls[0];
-      const last = controls[controls.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (event.key === 'Tab') {
+        const controls = viewer.querySelectorAll('button:not([disabled]), a[href]');
+        if (!controls.length) return;
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
+          activeStepHandler &&
+          !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+          !(stage && stage.classList.contains('is-enlarged'))) {
+        const activeTag = document.activeElement && document.activeElement.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
         event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+        activeStepHandler(event.key === 'ArrowLeft' ? -1 : 1);
       }
     });
 
@@ -537,20 +730,100 @@
     });
 
     viewer.addEventListener('close', () => {
+      if (viewer.open) return;
       document.documentElement.classList.remove('figure-viewer-open');
+      viewer.classList.remove('figure-viewer--photo');
       image.removeAttribute('src');
       image.alt = '';
       fallbackSrc = null;
+      activeStepHandler = null;
       pressedOnBackdrop = false;
       if (opener && opener.isConnected) opener.focus({ preventScroll: true });
       opener = null;
     });
   }
 
+  function initHashTargetAlignment() {
+    const rawHash = window.location.hash;
+    if (!rawHash || rawHash.length < 2) return;
+    let id;
+    try {
+      id = decodeURIComponent(rawHash.slice(1));
+    } catch (_) {
+      return;
+    }
+    if (!id) return;
+    const layoutContent = document.getElementById('layout-content');
+    const target = document.getElementById(id);
+    if (!layoutContent || !target || !layoutContent.contains(target)) return;
+
+    const isVisible = () => !target.hidden && !target.closest('[hidden]') && target.getClientRects().length > 0;
+    if (!isVisible()) return;
+
+    let cancelled = false;
+    const cancel = () => {
+      cancelled = true;
+      window.removeEventListener('wheel', cancel);
+      window.removeEventListener('touchstart', cancel);
+      window.removeEventListener('pointerdown', cancel);
+      window.removeEventListener('keydown', cancel);
+      window.removeEventListener('hashchange', cancel);
+    };
+    window.addEventListener('wheel', cancel, { passive: true, once: true });
+    window.addEventListener('touchstart', cancel, { passive: true, once: true });
+    window.addEventListener('pointerdown', cancel, { passive: true, once: true });
+    window.addEventListener('keydown', cancel, { passive: true, once: true });
+    window.addEventListener('hashchange', cancel, { once: true });
+
+    const align = () => {
+      if (cancelled || !isVisible()) return;
+      try {
+        target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      } catch (_) {
+        const root = document.documentElement;
+        const prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = 'auto';
+        target.scrollIntoView({ block: 'start' });
+        root.style.scrollBehavior = prev;
+      }
+    };
+
+    align();
+    requestAnimationFrame(() => requestAnimationFrame(align));
+
+    let pending = 0;
+    const finishOne = () => {
+      pending -= 1;
+      if (pending <= 0) cancel();
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      pending += 1;
+      document.fonts.ready.then(() => {
+        align();
+        finishOne();
+      });
+    }
+    if (document.readyState !== 'complete') {
+      pending += 1;
+      window.addEventListener('load', () => {
+        align();
+        requestAnimationFrame(() => {
+          align();
+          finishOne();
+        });
+      }, { once: true });
+    }
+    if (pending === 0) {
+      requestAnimationFrame(() => requestAnimationFrame(cancel));
+    }
+  }
+
   initThemeToggle();
   initProfileDisclosure();
   initBackToTop();
   initPublicationFilter();
+  initHashTargetAlignment();
   initUnifiedLightbox();
   initFigureZoom();
 })();

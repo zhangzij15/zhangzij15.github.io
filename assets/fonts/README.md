@@ -7,7 +7,8 @@ Retrieved and checked on 2026-10-10. Both fonts are upright variable fonts distr
 | File | Family | Weight axis | Subset | Size |
 | --- | --- | --- | --- | --- |
 | `eb-garamond-latin.woff2` | EB Garamond | 400–800 | Latin and common punctuation | 44,336 bytes |
-| `source-sans-3-latin.woff2` | Source Sans 3 | 200–900 | Latin and common punctuation | 28,872 bytes |
+| `source-sans-3-latin.woff2` | Source Sans 3 | 200–900 (normal) | Latin and common punctuation | 28,872 bytes |
+| `source-sans-3-italic-latin.woff2` | Source Sans 3 | 200–900 (italic) | Latin and common punctuation | 28,460 bytes |
 
 ## Sources
 

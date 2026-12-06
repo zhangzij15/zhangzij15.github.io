@@ -2,10 +2,33 @@
 (() => {
   'use strict';
 
+  let liveStatus = null;
+
+  function ensureLiveStatus() {
+    if (!liveStatus) {
+      liveStatus = document.createElement('span');
+      liveStatus.className = 'sr-only';
+      liveStatus.setAttribute('role', 'status');
+      liveStatus.setAttribute('aria-live', 'polite');
+      liveStatus.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(liveStatus);
+    }
+    return liveStatus;
+  }
+
+  function announce(message) {
+    const region = ensureLiveStatus();
+    region.textContent = '';
+    window.setTimeout(() => {
+      region.textContent = message;
+    }, 20);
+  }
+
   function ensureCopyButton(panel) {
     const header = panel.querySelector('.citation-header');
     const textNode = panel.querySelector('.citation-text');
     if (!header || !textNode || header.querySelector('.citation-copy')) return;
+    ensureLiveStatus();
 
     const button = document.createElement('button');
     button.type = 'button';
@@ -19,6 +42,7 @@
       const markCopied = () => {
         button.textContent = 'Copied';
         button.dataset.copied = 'true';
+        announce('IEEE citation copied');
         clearTimeout(resetTimer);
         resetTimer = setTimeout(() => {
           button.textContent = 'Copy';
