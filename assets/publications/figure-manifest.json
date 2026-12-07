@@ -2,247 +2,7 @@
   "description": "Representative figures cropped from each journal article PDF. Source PDFs are unchanged.",
   "papers": [
     {
-      "journal_number": 2,
-      "page": 5,
-      "figure": "1",
-      "caption": "NMSE performance versus SNR for different schemes.",
-      "alt": "Channel estimation NMSE versus SNR comparing ARMO with kernel training, ideal-kernel ARMO, ice filling, MMSE, LS, and OMP.",
-      "pdf": "pubs/Journal_paper/TVT.pdf",
-      "image": "assets/publications/TVT.png",
-      "crop": [
-        318,
-        66,
-        565,
-        262
-      ],
-      "width": 741,
-      "height": 588,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/TVT.webp",
-        "width": 3200,
-        "height": 2538,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 3,
-      "page": 3,
-      "figure": "2",
-      "caption": "a) The channel gains of a 64-antenna MIMO in the spatial domain and the DFT-sampled angular domain. b) The channel gains of a continuous-aperture H-MIMO in the spatial domain and the wavenumber domain.",
-      "alt": "Comparison of conventional MIMO and holographic MIMO channel gains in spatial, angular, and wavenumber domains.",
-      "pdf": "pubs/Journal_paper/STDCOMMAG.pdf",
-      "image": "assets/publications/STDCOMMAG.png",
-      "crop": [
-        38,
-        29,
-        443,
-        367
-      ],
-      "width": 1215,
-      "height": 1014,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/STDCOMMAG.webp",
-        "width": 3200,
-        "height": 2670,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 4,
-      "pdf": "pubs/Journal_paper/TSP_2DIF.pdf",
-      "image": "assets/publications/TSP_2DIF.png",
-      "page": 8,
-      "figure": "2(a)",
-      "caption": "Pilot allocation of the proposed two-dimensional ice-filling algorithm to maximize mutual information.",
-      "alt": "Two-dimensional ice-filling pilot allocation illustrated with ice blocks",
-      "crop": [
-        40,
-        64,
-        549,
-        219
-      ],
-      "width": 1272,
-      "height": 388,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/TSP_2DIF.webp",
-        "width": 3200,
-        "height": 974,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 5,
-      "page": 6,
-      "figure": "3 (ice-filling panel)",
-      "caption": "Comparison between water-filling and ice-filling. The rank of the prior kernel, the number of antennas, and the total pilot length are set as K = 6, M = 128, and Q = 16, respectively. The eigenvalues of the prior kernel are in descending order.",
-      "alt": "Ice-filling panel from the comparison with water-filling, illustrating discrete pilot allocation as ice blocks over the prior-kernel eigenmodes.",
-      "pdf": "pubs/Journal_paper/TWC_IF.pdf",
-      "image": "assets/publications/TWC_IF.png",
-      "crop": [
-        258,
-        56,
-        452,
-        231
-      ],
-      "width": 582,
-      "height": 525,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/TWC_IF.webp",
-        "width": 3199,
-        "height": 2886,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 6,
-      "pdf": "pubs/Journal_paper/TWC_FAS.pdf",
-      "image": "assets/publications/TWC_FAS.png",
-      "page": 3,
-      "figure": "1",
-      "caption": "An illustration of channel estimation for an FAS, where one N-port base station equipped with M fluid antennas receives pilots from a user in the uplink.",
-      "alt": "Fluid antennas selecting receiving ports for uplink channel estimation",
-      "crop": [
-        49,
-        52,
-        298,
-        196
-      ],
-      "width": 623,
-      "height": 360,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/TWC_FAS.webp",
-        "width": 3200,
-        "height": 1850,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 7,
-      "pdf": "pubs/Journal_paper/TST.pdf",
-      "image": "assets/publications/TST.png",
-      "page": 2,
-      "figure": "1",
-      "caption": "Typical communication scenario where RISs enhance wireless transmissions via passive beamforming.",
-      "alt": "Intelligent surfaces directing wireless signals to vehicles and pedestrians",
-      "crop": [
-        51,
-        478,
-        540,
-        758
-      ],
-      "width": 1222,
-      "height": 700,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/TST.webp",
-        "width": 3200,
-        "height": 1832,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 8,
-      "pdf": "pubs/Journal_paper/JSAC.pdf",
-      "image": "assets/publications/JSAC.png",
-      "page": 1,
-      "figure": "1",
-      "caption": "An example of CAP-MIMO based communication scenario.",
-      "alt": "Continuous-aperture MIMO surfaces serving users around a building",
-      "crop": [
-        324,
-        165,
-        557,
-        324
-      ],
-      "width": 582,
-      "height": 398,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/JSAC.webp",
-        "width": 3200,
-        "height": 2183,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 9,
-      "page": 2,
-      "figure": "1",
-      "caption": "Comparison between (a) narrowband active RIS and (b) wideband active RIS.",
-      "alt": "Narrowband and wideband active RIS architectures showing their phase-shift circuits and amplifier groups.",
-      "pdf": "pubs/Journal_paper/CL_z.pdf",
-      "image": "assets/publications/CL_z.png",
-      "crop": [
-        52,
-        53,
-        294,
-        210.5
-      ],
-      "width": 726,
-      "height": 473,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/CL_z.webp",
-        "width": 3200,
-        "height": 2082,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 10,
-      "pdf": "pubs/Journal_paper/TCOM.pdf",
-      "image": "assets/publications/TCOM.png",
-      "page": 3,
-      "figure": "1",
-      "caption": "Illustration of the hardware architectures of (a) a passive RIS and (b) an active RIS.",
-      "alt": "Passive and active RIS architectures and their reflecting-element circuits",
-      "crop": [
-        49,
-        58,
-        561,
-        370
-      ],
-      "width": 1280,
-      "height": 780,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/TCOM.webp",
-        "width": 3199,
-        "height": 1949,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 11,
-      "pdf": "pubs/Journal_paper/TWC.pdf",
-      "image": "assets/publications/TWC.png",
-      "page": 1,
-      "figure": "1",
-      "caption": "An illustration of an asynchronous network and the geometrical relationship between absolute and differential ranges.",
-      "alt": "Active and silent nodes in an asynchronous ranging network and their range geometry",
-      "crop": [
-        312,
-        188,
-        567,
-        288
-      ],
-      "width": 638,
-      "height": 250,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/TWC.webp",
-        "width": 3199,
-        "height": 1254,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 12,
+      "journal_number": 1,
       "pdf": "pubs/Journal_paper/TSP.pdf",
       "image": "assets/publications/TSP.png",
       "page": 3,
@@ -266,31 +26,247 @@
       }
     },
     {
-      "journal_number": 13,
-      "pdf": "pubs/Journal_paper/COMMAG_Ryd.pdf",
-      "image": "assets/publications/COMMAG_Ryd.png",
-      "page": 5,
-      "figure": "3",
-      "caption": "The experimental workflow of the proposed AI-driven Rydberg OFDM wireless communication system. The transmitted image is of Johannes Robert Rydberg (1854-1919), a Swedish physicist and mathematician, and one of the founders of spectroscopy.",
-      "alt": "Experimental workflow of AI-driven Rydberg OFDM communications with a trained joint source-channel coding model and image transmission.",
+      "journal_number": 2,
+      "pdf": "pubs/Journal_paper/TCOM.pdf",
+      "image": "assets/publications/TCOM.png",
+      "page": 3,
+      "figure": "1",
+      "caption": "Illustration of the hardware architectures of (a) a passive RIS and (b) an active RIS.",
+      "alt": "Passive and active RIS architectures and their reflecting-element circuits",
       "crop": [
-        40,
-        30,
-        337,
-        142
+        49,
+        58,
+        561,
+        370
       ],
-      "width": 891,
-      "height": 336,
+      "width": 1280,
+      "height": 780,
       "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
       "full_size": {
-        "image": "assets/publications/full/COMMAG_Ryd.webp",
-        "width": 3200,
-        "height": 1206,
+        "image": "assets/publications/full/TCOM.webp",
+        "width": 3199,
+        "height": 1949,
         "encoding": "lossless WebP rendered directly from the source PDF crop"
       }
     },
     {
-      "journal_number": 14,
+      "journal_number": 3,
+      "pdf": "pubs/Journal_paper/TWC_FAS.pdf",
+      "image": "assets/publications/TWC_FAS.png",
+      "page": 3,
+      "figure": "1",
+      "caption": "An illustration of channel estimation for an FAS, where one N-port base station equipped with M fluid antennas receives pilots from a user in the uplink.",
+      "alt": "Fluid antennas selecting receiving ports for uplink channel estimation",
+      "crop": [
+        49,
+        52,
+        298,
+        196
+      ],
+      "width": 623,
+      "height": 360,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/TWC_FAS.webp",
+        "width": 3200,
+        "height": 1850,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 4,
+      "pdf": "pubs/Journal_paper/JSAC.pdf",
+      "image": "assets/publications/JSAC.png",
+      "page": 1,
+      "figure": "1",
+      "caption": "An example of CAP-MIMO based communication scenario.",
+      "alt": "Continuous-aperture MIMO surfaces serving users around a building",
+      "crop": [
+        324,
+        165,
+        557,
+        324
+      ],
+      "width": 582,
+      "height": 398,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/JSAC.webp",
+        "width": 3200,
+        "height": 2183,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 5,
+      "page": 5,
+      "figure": "1",
+      "caption": "NMSE performance versus SNR for different schemes.",
+      "alt": "Channel estimation NMSE versus SNR comparing ARMO with kernel training, ideal-kernel ARMO, ice filling, MMSE, LS, and OMP.",
+      "pdf": "pubs/Journal_paper/TVT.pdf",
+      "image": "assets/publications/TVT.png",
+      "crop": [
+        318,
+        66,
+        565,
+        262
+      ],
+      "width": 741,
+      "height": 588,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/TVT.webp",
+        "width": 3200,
+        "height": 2538,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 6,
+      "pdf": "pubs/Journal_paper/TSP_2DIF.pdf",
+      "image": "assets/publications/TSP_2DIF.png",
+      "page": 8,
+      "figure": "2(a)",
+      "caption": "Pilot allocation of the proposed two-dimensional ice-filling algorithm to maximize mutual information.",
+      "alt": "Two-dimensional ice-filling pilot allocation illustrated with ice blocks",
+      "crop": [
+        40,
+        64,
+        549,
+        219
+      ],
+      "width": 1272,
+      "height": 388,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/TSP_2DIF.webp",
+        "width": 3200,
+        "height": 974,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 7,
+      "pdf": "pubs/Journal_paper/TWC.pdf",
+      "image": "assets/publications/TWC.png",
+      "page": 1,
+      "figure": "1",
+      "caption": "An illustration of an asynchronous network and the geometrical relationship between absolute and differential ranges.",
+      "alt": "Active and silent nodes in an asynchronous ranging network and their range geometry",
+      "crop": [
+        312,
+        188,
+        567,
+        288
+      ],
+      "width": 638,
+      "height": 250,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/TWC.webp",
+        "width": 3199,
+        "height": 1254,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 8,
+      "pdf": "pubs/Journal_paper/TST.pdf",
+      "image": "assets/publications/TST.png",
+      "page": 2,
+      "figure": "1",
+      "caption": "Typical communication scenario where RISs enhance wireless transmissions via passive beamforming.",
+      "alt": "Intelligent surfaces directing wireless signals to vehicles and pedestrians",
+      "crop": [
+        51,
+        478,
+        540,
+        758
+      ],
+      "width": 1222,
+      "height": 700,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/TST.webp",
+        "width": 3200,
+        "height": 1832,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 9,
+      "page": 3,
+      "figure": "2",
+      "caption": "a) The channel gains of a 64-antenna MIMO in the spatial domain and the DFT-sampled angular domain. b) The channel gains of a continuous-aperture H-MIMO in the spatial domain and the wavenumber domain.",
+      "alt": "Comparison of conventional MIMO and holographic MIMO channel gains in spatial, angular, and wavenumber domains.",
+      "pdf": "pubs/Journal_paper/STDCOMMAG.pdf",
+      "image": "assets/publications/STDCOMMAG.png",
+      "crop": [
+        38,
+        29,
+        443,
+        367
+      ],
+      "width": 1215,
+      "height": 1014,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/STDCOMMAG.webp",
+        "width": 3200,
+        "height": 2670,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 11,
+      "page": 6,
+      "figure": "3 (ice-filling panel)",
+      "caption": "Comparison between water-filling and ice-filling. The rank of the prior kernel, the number of antennas, and the total pilot length are set as K = 6, M = 128, and Q = 16, respectively. The eigenvalues of the prior kernel are in descending order.",
+      "alt": "Ice-filling panel from the comparison with water-filling, illustrating discrete pilot allocation as ice blocks over the prior-kernel eigenmodes.",
+      "pdf": "pubs/Journal_paper/TWC_IF.pdf",
+      "image": "assets/publications/TWC_IF.png",
+      "crop": [
+        258,
+        56,
+        452,
+        231
+      ],
+      "width": 582,
+      "height": 525,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/TWC_IF.webp",
+        "width": 3199,
+        "height": 2886,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 12,
+      "page": 2,
+      "figure": "1",
+      "caption": "Comparison between (a) narrowband active RIS and (b) wideband active RIS.",
+      "alt": "Narrowband and wideband active RIS architectures showing their phase-shift circuits and amplifier groups.",
+      "pdf": "pubs/Journal_paper/CL_z.pdf",
+      "image": "assets/publications/CL_z.png",
+      "crop": [
+        52,
+        53,
+        294,
+        210.5
+      ],
+      "width": 726,
+      "height": 473,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/CL_z.webp",
+        "width": 3200,
+        "height": 2082,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 13,
       "pdf": "pubs/Journal_paper/TWC_NFBT.pdf",
       "image": "assets/publications/TWC_NFBT.png",
       "page": 3,
@@ -314,7 +290,7 @@
       }
     },
     {
-      "journal_number": 15,
+      "journal_number": 14,
       "pdf": "pubs/Journal_paper/TVT_MAP.pdf",
       "image": "assets/publications/TVT_MAP.png",
       "page": 5,
@@ -338,7 +314,7 @@
       }
     },
     {
-      "journal_number": 16,
+      "journal_number": 15,
       "pdf": "pubs/Journal_paper/TITS_z.pdf",
       "image": "assets/publications/TITS_z.png",
       "page": 2,
@@ -362,7 +338,7 @@
       }
     },
     {
-      "journal_number": 17,
+      "journal_number": 16,
       "pdf": "pubs/Journal_paper/TCOM_l.pdf",
       "image": "assets/publications/TCOM_l.png",
       "page": 8,
@@ -386,31 +362,7 @@
       }
     },
     {
-      "journal_number": 18,
-      "pdf": "pubs/Journal_paper/TST_s.pdf",
-      "image": "assets/publications/TST_s.png",
-      "page": 3,
-      "figure": "1",
-      "caption": "System model for RIS-assisted cell-free network with multi-hop transmissions.",
-      "alt": "System model of a RIS-assisted cell-free network with access points, users, and multi-hop reflection paths.",
-      "crop": [
-        307,
-        571,
-        541,
-        744
-      ],
-      "width": 702,
-      "height": 519,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/TST_s.webp",
-        "width": 3199,
-        "height": 2366,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 19,
+      "journal_number": 17,
       "pdf": "pubs/Journal_paper/TCOM_wan.pdf",
       "image": "assets/publications/TCOM_wan.png",
       "page": 2,
@@ -434,31 +386,7 @@
       }
     },
     {
-      "journal_number": 20,
-      "page": 1,
-      "figure": "1",
-      "caption": "(a) An illustration of a network with two active nodes and one target; (b) The relationship between absolute range and sum range, where i and j are active nodes and kappa is a target.",
-      "alt": "Integrated localization and sensing network showing direct and reflected signal paths and the relation between absolute and sum ranges.",
-      "pdf": "pubs/Journal_paper/WCL_z.pdf",
-      "image": "assets/publications/WCL_z.png",
-      "crop": [
-        335,
-        145,
-        547,
-        233
-      ],
-      "width": 636,
-      "height": 264,
-      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
-      "full_size": {
-        "image": "assets/publications/full/WCL_z.webp",
-        "width": 3199,
-        "height": 1328,
-        "encoding": "lossless WebP rendered directly from the source PDF crop"
-      }
-    },
-    {
-      "journal_number": 21,
+      "journal_number": 18,
       "page": 3,
       "figure": "2",
       "caption": "US-RIS construction. (a) A typical user which is a real-world model of customer-premises equipment (CPE). (b) The proposed architecture with multi-layer US-RIS.",
@@ -482,7 +410,55 @@
       }
     },
     {
-      "journal_number": 22,
+      "journal_number": 19,
+      "pdf": "pubs/Journal_paper/TST_s.pdf",
+      "image": "assets/publications/TST_s.png",
+      "page": 3,
+      "figure": "1",
+      "caption": "System model for RIS-assisted cell-free network with multi-hop transmissions.",
+      "alt": "System model of a RIS-assisted cell-free network with access points, users, and multi-hop reflection paths.",
+      "crop": [
+        307,
+        571,
+        541,
+        744
+      ],
+      "width": 702,
+      "height": 519,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/TST_s.webp",
+        "width": 3199,
+        "height": 2366,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 20,
+      "pdf": "pubs/Journal_paper/COMMAG_Ryd.pdf",
+      "image": "assets/publications/COMMAG_Ryd.png",
+      "page": 5,
+      "figure": "3",
+      "caption": "The experimental workflow of the proposed AI-driven Rydberg OFDM wireless communication system. The transmitted image is of Johannes Robert Rydberg (1854-1919), a Swedish physicist and mathematician, and one of the founders of spectroscopy.",
+      "alt": "Experimental workflow of AI-driven Rydberg OFDM communications with a trained joint source-channel coding model and image transmission.",
+      "crop": [
+        40,
+        30,
+        337,
+        142
+      ],
+      "width": 891,
+      "height": 336,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/COMMAG_Ryd.webp",
+        "width": 3200,
+        "height": 1206,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 21,
       "page": 2,
       "figure": "1",
       "caption": "Comparison between different architectures for active RIS.",
@@ -502,6 +478,30 @@
         "image": "assets/publications/full/CL_k.webp",
         "width": 3199,
         "height": 2488,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
+      "journal_number": 22,
+      "page": 1,
+      "figure": "1",
+      "caption": "(a) An illustration of a network with two active nodes and one target; (b) The relationship between absolute range and sum range, where i and j are active nodes and kappa is a target.",
+      "alt": "Integrated localization and sensing network showing direct and reflected signal paths and the relation between absolute and sum ranges.",
+      "pdf": "pubs/Journal_paper/WCL_z.pdf",
+      "image": "assets/publications/WCL_z.png",
+      "crop": [
+        335,
+        145,
+        547,
+        233
+      ],
+      "width": 636,
+      "height": 264,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/WCL_z.webp",
+        "width": 3199,
+        "height": 1328,
         "encoding": "lossless WebP rendered directly from the source PDF crop"
       }
     }
