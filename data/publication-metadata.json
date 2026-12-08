@@ -780,7 +780,8 @@
       ],
       "evidence": [
         "Exact title, author order, journal name, DOI (10.1109/lwc.2026.3753131), and IEEE Xplore primary resource (document 11793706) verified from the IEEE-deposited Crossref DOI record (deposited 2026-11-13) and the author's Google Scholar profile.",
-        "Recorded as Early Access, 2026 without unverified issue/month/final pagination (Crossref reports provisional page 1-1 with no volume or issue)."
+        "Recorded as Early Access, 2026 without unverified issue/month/final pagination (Crossref reports provisional page 1-1 with no volume or issue; verified unchanged on 2026-12-07).",
+        "Local IEEE Early Access PDF (pubs/Journal_paper/WCL_ARIS.pdf, 5 pages, accepted version) verified on 2026-12-07: confirms exact title, authors (Zijian Zhang, Mingyao Cui, Xiaoru Chen; corresponding author: Xiaoru Chen), DOI 10.1109/LWC.2026.3753131, and Fig. 1(a) on p. 5."
       ],
       "changes": [],
       "unverified_fields": [
@@ -789,12 +790,12 @@
         "pages",
         "month"
       ],
-      "checked_as_of": "2026-11-24",
+      "checked_as_of": "2026-12-07",
       "candidate_similarity": 1.0,
       "rejected_candidate_doi": null,
       "recommended_venue_html": "<i>IEEE Wireless Communications Letters</i>, Early Access, 2026.",
-      "website_action": "Added newly published IEEE WCL Early Access article as J10 (first-author block) and renumbered former J10-J21 to J11-J22.",
-      "rechecked_as_of": "2026-11-24"
+      "website_action": "Linked local Early Access PDF (pubs/Journal_paper/WCL_ARIS.pdf) across Publications, Projects, and Publication List, and added representative figure Fig. 1(a) (assets/publications/WCL_ARIS.png and full/WCL_ARIS.webp).",
+      "rechecked_as_of": "2026-12-07"
     },
     {
       "id": "J11",

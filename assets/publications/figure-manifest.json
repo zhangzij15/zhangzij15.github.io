@@ -218,6 +218,30 @@
       }
     },
     {
+      "journal_number": 10,
+      "page": 5,
+      "figure": "1(a)",
+      "caption": "The estimation accuracy (NMSE) versus the SNR at the BS for active RIS channel estimation.",
+      "alt": "Channel estimation NMSE versus BS SNR in active RIS systems comparing SuBO (ideal and non-ideal covariance), ice filling, MMSE, LS, and OMP.",
+      "pdf": "pubs/Journal_paper/WCL_ARIS.pdf",
+      "image": "assets/publications/WCL_ARIS.png",
+      "crop": [
+        54,
+        65,
+        213,
+        195
+      ],
+      "width": 740,
+      "height": 605,
+      "crop_coordinate_system": "PDF points, top-left origin: [left, top, right, bottom]",
+      "full_size": {
+        "image": "assets/publications/full/WCL_ARIS.webp",
+        "width": 3200,
+        "height": 2616,
+        "encoding": "lossless WebP rendered directly from the source PDF crop"
+      }
+    },
+    {
       "journal_number": 11,
       "page": 6,
       "figure": "3 (ice-filling panel)",
